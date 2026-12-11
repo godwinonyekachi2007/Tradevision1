@@ -16,7 +16,7 @@
 </nav>
 <section id="chart">
 <div class="card">
-<div class="controls"><label class="small muted">Base currency<br><select id="base"></select></label><label class="small muted">Quote currency<br><select id="quote"></select></label><label class="small muted">Chart range<br><select id="range"><option value="30">30 days</option><option value="90">90 days</option><option value="180">180 days</option></select></label></div>
+<div class="controls"><label class="small muted">Base currency<br><select id="base"></select></label><label class="small muted">Quote currency<br><select id="quote"></select></label><label class="small muted">Chart range<br><select id="range"><option value="30">30 days</option><option value="90">90 days</option><option value="180">180 days</option></select></label><label class="small muted">Display<br><select id="chartMode"><option value="line">Daily line</option><option value="candles">Candlestick practice</option></select></label></div><div class="status" id="candleNotice">Daily reference closing rates. Candlestick practice mode uses illustrative OHLC values, not actual market OHLC.</div>
 <div class="pair" id="pairName">Loading currency pair…</div><div class="price" id="rate">—</div><div class="muted small" id="rateDate">Fetching latest available reference rate…</div>
 <canvas class="chart" id="graph" aria-label="Historical daily reference-rate chart"></canvas><div class="status" id="chartStatus">Connecting to reference-rate source…</div>
 </div>
@@ -65,6 +65,27 @@ function drawChart(){
  const vals=series.map(x=>Number(x.rate)),min=Math.min(...vals),max=Math.max(...vals),pad=(max-min||Math.abs(max)*.01||1)*.12,lo=min-pad,hi=max+pad;
  ctx.beginPath();series.forEach((p,i)=>{const x=12+i*(w-24)/Math.max(1,series.length-1),y=h-18-((Number(p.rate)-lo)/(hi-lo))*(h-36);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
  ctx.strokeStyle="#27c58a";ctx.lineWidth=2.5;ctx.stroke();
+ if($("chartMode").value==="candles"){
+  // OHLC bodies and wicks below are illustrative practice values derived from daily closes.
+  const n=vals.length,step=(w-24)/Math.max(1,n),bodyW=Math.max(2,Math.min(9,step*.62));
+  for(let i=0;i<n;i++){
+   const close=vals[i],prev=i?vals[i-1]:close*(1-0.0015),open=prev;
+   const seed=(i+1)*9301+selectedBase.length*97+selectedQuote.length*53;
+   const spread=(Math.abs(close)*0.0015)+(max-min)*0.012;
+   const upper=Math.abs(Math.sin(seed*0.017))*spread,lower=Math.abs(Math.cos(seed*0.023))*spread;
+   const high=Math.max(open,close)+upper,low=Math.min(open,close)-lower;
+   const y=v=>h-18-((v-lo)/(hi-lo))*(h-36),x=12+i*step+step/2;
+   const up=close>=open;ctx.strokeStyle=up?"#27c58a":"#ef6b73";ctx.fillStyle=ctx.strokeStyle;
+   ctx.beginPath();ctx.moveTo(x,y(high));ctx.lineTo(x,y(low));ctx.stroke();
+   const top=Math.min(y(open),y(close)),bh=Math.max(2,Math.abs(y(open)-y(close)));
+   ctx.fillRect(x-bodyW/2,top,bodyW,bh);
+  }
+  $("candleNotice").textContent="PRACTICE CANDLES: close values use daily reference data; open/high/low and wicks are illustrative, generated for learning—not actual market OHLC or live prices.";
+ }else{
+  ctx.beginPath();series.forEach((p,i)=>{const x=12+i*(w-24)/Math.max(1,series.length-1),y=h-18-((Number(p.rate)-lo)/(hi-lo))*(h-36);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+  ctx.strokeStyle="#27c58a";ctx.lineWidth=2.5;ctx.stroke();
+  $("candleNotice").textContent="Daily reference closing rates. Candlestick practice mode uses illustrative OHLC values, not actual market OHLC.";
+ }
  ctx.fillStyle="#91a2b8";ctx.font="11px system-ui";ctx.fillText(max.toPrecision(6),8,14);ctx.fillText(min.toPrecision(6),8,h-5);
 }
 function renderMarkets(filter=""){
@@ -73,7 +94,7 @@ function renderMarkets(filter=""){
  $("marketList").querySelectorAll("button[data-code]").forEach(b=>b.onclick=()=>{$("quote").value=b.dataset.code;if($("quote").value===$("base").value){$("base").value=selectedQuote}document.querySelector('[data-tab="chart"]').click();loadPair()});
 }
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));["chart","markets","journal","about"].forEach(s=>$(s).classList.toggle("hidden",s!==b.dataset.tab));if(b.dataset.tab==="chart")drawChart()});
-$("base").onchange=loadPair;$("quote").onchange=loadPair;$("range").onchange=loadPair;$("search").oninput=e=>renderMarkets(e.target.value);
+$("base").onchange=loadPair;$("quote").onchange=loadPair;$("range").onchange=loadPair;$("chartMode").onchange=drawChart;$("search").oninput=e=>renderMarkets(e.target.value);
 function notes(){let a=JSON.parse(localStorage.getItem("tvnotes")||"[]");$("notes").innerHTML=a.map(t=>'<div class="item">'+esc(t)+'</div>').join("")}
 $("save").onclick=()=>{let t=$("note").value.trim();if(t){let a=JSON.parse(localStorage.getItem("tvnotes")||"[]");a.push(t);localStorage.setItem("tvnotes",JSON.stringify(a));$("note").value="";notes()}};
 notes();window.addEventListener("resize",drawChart);
