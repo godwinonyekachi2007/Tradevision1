@@ -12,7 +12,7 @@
 <main>
 <div class="notice"><b>Educational reference data only.</b> Rates are daily reference/mid-market values, not live broker quotes, bid/ask prices or intraday trading candles. They may be delayed and may differ from prices offered by financial institutions. No broker connection or trade execution.</div>
 <nav class="tabs">
-<button class="tab active" data-tab="chart">Pair chart</button><button class="tab" data-tab="live">Market candles</button><button class="tab" data-tab="analysis">Analysis &amp; Backtest</button><button class="tab" data-tab="markets">Currency pairs</button><button class="tab" data-tab="journal">Learning journal</button><button class="tab" data-tab="about">About</button>
+<button class="tab active" data-tab="chart">Pair chart</button><button class="tab" data-tab="live">Market candles</button><button class="tab" data-tab="analysis">Analysis &amp; Backtest</button><button class="tab" data-tab="analysis">Analysis &amp; Backtest</button><button class="tab" data-tab="markets">Currency pairs</button><button class="tab" data-tab="journal">Learning journal</button><button class="tab" data-tab="about">About</button>
 </nav>
 <section id="chart">
 <div class="card">
@@ -67,7 +67,29 @@
 <p class="muted small" id="btExplain"></p>
 </div>
 </div>
-</section>\n<section id="markets" class="hidden"><div class="card"><h3>Available currency pairs</h3><p class="muted small">Choose any two currencies supported by the data source. Rates are daily reference values.</p><input id="search" placeholder="Search a currency or code" style="width:100%"><div id="marketList" class="status">Loading supported currencies…</div></div></section>
+</section>\n<section id="analysis" class="hidden">
+<div class="notice"><b>Practice workspace only.</b> Analyze historical indicative OHLC data and run a simplified moving-average crossover simulation. Results are hypothetical, exclude spreads, fees, slippage and execution delays, and are not trading advice.</div>
+<div class="card">
+<h3>Analysis chart</h3>
+<div class="controls">
+<label class="small muted">Pair<br><select id="aSymbol"><option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>USDCHF</option><option>AUDUSD</option><option>USDCAD</option><option>NZDUSD</option><option>EURGBP</option><option>EURJPY</option><option>GBPJPY</option><option>USDCAD</option><option>USDZAR</option></select></label>
+<label class="small muted">Timeframe<br><select id="aInterval"><option value="5m">5 minutes</option><option value="15m">15 minutes</option><option value="30m">30 minutes</option><option value="1h">1 hour</option><option value="4h">4 hours</option><option value="1d">Daily</option></select></label>
+<label class="small muted">History<br><select id="aLimit"><option value="100">100 candles</option><option value="200" selected>200 candles</option><option value="300">300 candles</option></select></label>
+<label class="small muted">Overlay<br><select id="aIndicator"><option value="none">Candles only</option><option value="sma20">SMA 20</option><option value="sma50">SMA 50</option><option value="both">SMA 20 + SMA 50</option></select></label>
+</div>
+<div class="toolrow"><button class="btn" id="aLoad">Load chart data</button><span class="metric" id="aQuote">Waiting for data</span></div>
+<div class="chart-wrap"><canvas class="chart" id="aGraph" aria-label="Historical educational candlestick chart"></canvas></div>
+<div class="chart-tip" id="aTip">Load historical candles, then move over the chart to inspect them.</div>
+<div class="status" id="aStatus">No analysis data loaded yet.</div>
+</div>
+<div class="card">
+<h3>Backtest: SMA crossover</h3>
+<p class="muted small">Educational test: simulated long-only entries when SMA 10 crosses above SMA 30, and exits when it crosses below. Uses the selected historical candles.</p>
+<div class="toolrow"><button class="btn" id="runBacktest">Run backtest</button></div>
+<div id="backtestResults" class="status">Load historical data to enable a backtest.</div>
+</div>
+</section>
+<section id="markets" class="hidden"><div class="card"><h3>Available currency pairs</h3><p class="muted small">Choose any two currencies supported by the data source. Rates are daily reference values.</p><input id="search" placeholder="Search a currency or code" style="width:100%"><div id="marketList" class="status">Loading supported currencies…</div></div></section>
 <section id="journal" class="hidden"><div class="card"><h3>Learning journal</h3><p class="muted small">Notes are saved on this device.</p><textarea id="note" placeholder="What did you learn about exchange rates today?"></textarea><p><button class="btn" id="save">Save note</button></p><div id="notes"></div></div></section>
 <section id="about" class="hidden"><div class="card"><h3>About TradeVision</h3><ul class="muted small"><li>Free learning dashboard with no in-app ads or subscription in this version.</li><li>Uses Frankfurter daily reference exchange rates for supported currencies.</li><li>Historical line charts are daily observations, not intraday candles.</li><li>Some currencies or dates may not be available from the source.</li><li>No broker connection, deposits, order placement or trade execution.</li><li>Journal notes stay in this browser on this device.</li></ul><p class="muted small">Data source: <a href="https://frankfurter.dev/" target="_blank" rel="noopener" style="color:#8dc8ff">Frankfurter API</a>.</p></div></section>
 </main><div class="bottom">TradeVision · Currency learning dashboard</div>
