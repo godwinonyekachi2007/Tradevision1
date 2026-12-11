@@ -12,7 +12,7 @@
 <main>
 <div class="notice"><b>Educational reference data only.</b> Rates are daily reference/mid-market values, not live broker quotes, bid/ask prices or intraday trading candles. They may be delayed and may differ from prices offered by financial institutions. No broker connection or trade execution.</div>
 <nav class="tabs">
-<button class="tab active" data-tab="chart">Pair chart</button><button class="tab" data-tab="live">Market candles</button><button class="tab" data-tab="markets">Currency pairs</button><button class="tab" data-tab="journal">Learning journal</button><button class="tab" data-tab="about">About</button>
+<button class="tab active" data-tab="chart">Pair chart</button><button class="tab" data-tab="live">Market candles</button><button class="tab" data-tab="analysis">Analysis &amp; Backtest</button><button class="tab" data-tab="markets">Currency pairs</button><button class="tab" data-tab="journal">Learning journal</button><button class="tab" data-tab="about">About</button>
 </nav>
 <section id="chart">
 <div class="card">
@@ -36,7 +36,38 @@
 <p class="muted small">Data provider: biquote API. Its documentation describes indicative MT5-sourced FX quotes and OHLC candles; FX tick volume is not traded volume. <a href="https://biquote.io/docs/" target="_blank" rel="noopener" style="color:#8dc8ff">Data documentation</a>.</p>
 </div>
 </section>
-<section id="markets" class="hidden"><div class="card"><h3>Available currency pairs</h3><p class="muted small">Choose any two currencies supported by the data source. Rates are daily reference values.</p><input id="search" placeholder="Search a currency or code" style="width:100%"><div id="marketList" class="status">Loading supported currencies…</div></div></section>
+<section id="analysis" class="hidden">
+<div class="notice"><b>Analysis &amp; backtesting workspace.</b> This is an educational historical simulation. It does not place orders, connect to a broker or predict future results. Historical results do not guarantee future outcomes.</div>
+<div class="card">
+<h3>Chart analysis</h3>
+<div class="controls">
+<label class="small muted">Symbol<br><select id="aSymbol"><option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>USDCHF</option><option>AUDUSD</option><option>USDCAD</option><option>NZDUSD</option><option>EURGBP</option><option>EURJPY</option><option>GBPJPY</option><option>AUDJPY</option><option>CADJPY</option><option>CHFJPY</option><option>NZDJPY</option><option>USDZAR</option><option>USDMXN</option><option>USDTRY</option></select></label>
+<label class="small muted">Timeframe<br><select id="aInterval"><option value="1m">1 minute</option><option value="5m" selected>5 minutes</option><option value="15m">15 minutes</option><option value="30m">30 minutes</option><option value="1h">1 hour</option><option value="4h">4 hours</option><option value="1d">1 day</option></select></label>
+<label class="small muted">History bars<br><select id="aLimit"><option value="100">100</option><option value="200" selected>200</option><option value="300">300</option><option value="500">500</option><option value="1000">1000</option></select></label>
+<label class="small muted">Overlay<br><select id="aOverlay"><option value="none">None</option><option value="sma20">SMA 20</option><option value="sma50">SMA 50</option><option value="both">SMA 20 + SMA 50</option></select></label>
+</div>
+<div class="toolrow"><button class="btn" id="aLoad">Load chart data</button><span class="metric" id="aDataStatus">Waiting for data</span></div>
+<div class="chart-wrap"><canvas class="chart" id="aGraph" aria-label="Historical OHLC chart for technical analysis"></canvas></div>
+<div class="chart-tip" id="aTip">Select a candle to inspect its OHLC values.</div>
+<div class="toolrow"><span class="metric" id="aRsi">RSI 14: —</span><span class="metric" id="aMacd">MACD: —</span></div>
+<div class="status" id="aStatus">Load historical candles to begin analysis.</div>
+</div>
+<div class="card">
+<h3>Historical strategy test</h3>
+<p class="muted small">Educational example: a moving-average crossover simulation using completed candles only. It enters a hypothetical long position when the short average crosses above the long average and exits when it crosses below. No leverage, spreads, fees or slippage are modelled.</p>
+<div class="controls">
+<label class="small muted">Short average<br><select id="aShort"><option value="5">5 bars</option><option value="10" selected>10 bars</option><option value="20">20 bars</option></select></label>
+<label class="small muted">Long average<br><select id="aLong"><option value="20">20 bars</option><option value="30" selected>30 bars</option><option value="50">50 bars</option><option value="100">100 bars</option></select></label>
+</div>
+<button class="btn" id="runBacktest">Run educational backtest</button>
+<div class="status" id="backtestStatus">Load chart data first, then run the simulation.</div>
+<div id="backtestResults" class="hidden">
+<div class="toolrow"><span class="metric" id="btTrades">Completed tests: —</span><span class="metric" id="btWin">Positive outcomes: —</span><span class="metric" id="btReturn">Hypothetical change: —</span></div>
+<div class="toolrow"><span class="metric" id="btDrawdown">Largest drawdown: —</span><span class="metric" id="btHold">Hold comparison: —</span></div>
+<p class="muted small" id="btExplain"></p>
+</div>
+</div>
+</section>\n<section id="markets" class="hidden"><div class="card"><h3>Available currency pairs</h3><p class="muted small">Choose any two currencies supported by the data source. Rates are daily reference values.</p><input id="search" placeholder="Search a currency or code" style="width:100%"><div id="marketList" class="status">Loading supported currencies…</div></div></section>
 <section id="journal" class="hidden"><div class="card"><h3>Learning journal</h3><p class="muted small">Notes are saved on this device.</p><textarea id="note" placeholder="What did you learn about exchange rates today?"></textarea><p><button class="btn" id="save">Save note</button></p><div id="notes"></div></div></section>
 <section id="about" class="hidden"><div class="card"><h3>About TradeVision</h3><ul class="muted small"><li>Free learning dashboard with no in-app ads or subscription in this version.</li><li>Uses Frankfurter daily reference exchange rates for supported currencies.</li><li>Historical line charts are daily observations, not intraday candles.</li><li>Some currencies or dates may not be available from the source.</li><li>No broker connection, deposits, order placement or trade execution.</li><li>Journal notes stay in this browser on this device.</li></ul><p class="muted small">Data source: <a href="https://frankfurter.dev/" target="_blank" rel="noopener" style="color:#8dc8ff">Frankfurter API</a>.</p></div></section>
 </main><div class="bottom">TradeVision · Currency learning dashboard</div>
@@ -126,7 +157,7 @@ function renderMarkets(filter=""){
  $("marketList").innerHTML=rows.map(c=>'<div class="item"><span><b>'+esc(c.iso_code)+'</b><br><span class="muted small">'+esc(c.name)+'</span></span><button class="btn" data-code="'+esc(c.iso_code)+'">Use as quote</button></div>').join("")||'<p class="muted small">No matching currencies.</p>';
  $("marketList").querySelectorAll("button[data-code]").forEach(b=>b.onclick=()=>{$("quote").value=b.dataset.code;if($("quote").value===$("base").value){$("base").value=selectedQuote}document.querySelector('[data-tab="chart"]').click();loadPair()});
 }
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));["chart","live","markets","journal","about"].forEach(s=>$(s).classList.toggle("hidden",s!==b.dataset.tab));if(b.dataset.tab==="chart")drawChart();if(b.dataset.tab==="live")loadLiveChart()});
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));["chart","live","analysis","markets","journal","about"].forEach(s=>$(s).classList.toggle("hidden",s!==b.dataset.tab));if(b.dataset.tab==="chart")drawChart();if(b.dataset.tab==="live")loadLiveChart();if(b.dataset.tab==="analysis"&&!analysisBars.length)loadAnalysisData()});
 $("base").onchange=loadPair;$("quote").onchange=loadPair;$("range").onchange=loadPair;
 $("timeframe").onchange=()=>{if(rawSeries.length){series=aggregateSeries(rawSeries,$("timeframe").value);hoverIndex=-1;drawChart();$("chartStatus").textContent=series.length+" "+$("timeframe").value+" observations · aggregated from daily reference rates"}};
 $("drawTool").onchange=()=>{pendingTrend=null;$("chartTip").textContent=$("drawTool").value==="inspect"?"Move over the chart to inspect a daily observation.":"Tap or click the chart to place a "+$("drawTool").value+" drawing."};
@@ -190,7 +221,73 @@ $("liveSymbol").onchange=loadLiveChart;$("liveInterval").onchange=loadLiveChart;
 $("liveGraph").addEventListener("pointermove",e=>{if(!liveBars.length)return;const r=e.currentTarget.getBoundingClientRect(),step=(r.width-28)/liveBars.length;liveHover=Math.max(0,Math.min(liveBars.length-1,Math.floor((e.clientX-r.left-14)/step)));drawLiveChart()});
 $("liveGraph").addEventListener("pointerleave",()=>{liveHover=-1;drawLiveChart()});
 if(liveTimer)clearInterval(liveTimer);liveTimer=setInterval(()=>{if(!$("live").classList.contains("hidden"))loadLiveChart()},60000);
-notes();window.addEventListener("resize",()=>{drawChart();drawLiveChart()});
+
+let analysisBars=[],analysisHover=-1,analysisLoading=false;
+async function loadAnalysisData(){
+ if(analysisLoading)return;analysisLoading=true;
+ const symbol=$("aSymbol").value,interval=$("aInterval").value,limit=$("aLimit").value;
+ $("aStatus").textContent="Fetching historical OHLC candles…";$("aDataStatus").textContent="Loading…";
+ try{
+  const url="https://biquote.io/api/"+encodeURIComponent(symbol)+"/ohlc?interval="+encodeURIComponent(interval)+"&limit="+limit;
+  const res=await fetch(url,{cache:"no-store"});if(!res.ok)throw Error("Market data request failed (HTTP "+res.status+").");
+  const data=await res.json();if(!Array.isArray(data.bars))throw Error("The provider did not return candle data.");
+  analysisBars=data.bars.filter(b=>!b.isOpen&&[b.open,b.high,b.low,b.close].every(v=>Number.isFinite(Number(v)))).sort((a,b)=>new Date(a.openTime)-new Date(b.openTime));
+  if(!analysisBars.length)throw Error("No completed candles are available for this selection.");
+  $("aDataStatus").textContent=analysisBars.length+" closed candles";
+  $("aStatus").textContent="Loaded "+symbol+" "+interval+" historical candles. Source: biquote. Open candle excluded.";
+  $("backtestStatus").textContent="Ready. Choose average lengths and run the educational simulation.";
+  drawAnalysisChart();
+ }catch(e){analysisBars=[];$("aDataStatus").textContent="No data";$("aStatus").textContent=e.message;$("aStatus").className="status error";drawAnalysisChart()}
+ finally{analysisLoading=false}
+}
+function meanAt(vals,i,n){if(i+1<n)return null;let sum=0;for(let j=i-n+1;j<=i;j++)sum+=vals[j];return sum/n}
+function drawAnalysisChart(){
+ const c=$("aGraph"),w=c.clientWidth||320,h=280,d=window.devicePixelRatio||1;c.width=w*d;c.height=h*d;
+ const ctx=c.getContext("2d");ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+ if(!analysisBars.length){ctx.fillStyle="#91a2b8";ctx.font="13px system-ui";ctx.fillText("Load completed OHLC candles to begin",12,h/2);return}
+ const lows=analysisBars.map(b=>Number(b.low)),highs=analysisBars.map(b=>Number(b.high)),lo=Math.min(...lows),hi=Math.max(...highs),pad=(hi-lo||Math.abs(hi)*.001)*.08,min=lo-pad,max=hi+pad;
+ const y=v=>h-20-((Number(v)-min)/(max-min))*(h-40),step=(w-28)/analysisBars.length,bw=Math.max(2,Math.min(10,step*.65));
+ ctx.strokeStyle="#26364b";for(let j=1;j<5;j++){ctx.beginPath();ctx.moveTo(0,j*h/5);ctx.lineTo(w,j*h/5);ctx.stroke()}
+ analysisBars.forEach((b,i)=>{const x=14+i*step+step/2,o=Number(b.open),cl=Number(b.close),up=cl>=o;ctx.strokeStyle=ctx.fillStyle=up?"#27c58a":"#ef6b73";ctx.beginPath();ctx.moveTo(x,y(b.high));ctx.lineTo(x,y(b.low));ctx.stroke();ctx.fillRect(x-bw/2,Math.min(y(o),y(cl)),bw,Math.max(1.5,Math.abs(y(o)-y(cl))))});
+ const closes=analysisBars.map(b=>Number(b.close)),short=closes.map((v,i)=>meanAt(closes,i,20)),long=closes.map((v,i)=>meanAt(closes,i,50));
+ const overlay=$("aOverlay").value;
+ function line(arr,color){ctx.beginPath();let started=false;arr.forEach((v,i)=>{if(v===null)return;const x=14+i*step+step/2;if(!started){ctx.moveTo(x,y(v));started=true}else ctx.lineTo(x,y(v))});ctx.strokeStyle=color;ctx.lineWidth=1.8;ctx.stroke()}
+ if(overlay==="sma20"||overlay==="both")line(short,"#f5c451");if(overlay==="sma50"||overlay==="both")line(long,"#83aaff");
+ if(analysisHover>=0&&analysisHover<analysisBars.length){const b=analysisBars[analysisHover],x=14+analysisHover*step+step/2;ctx.strokeStyle="#d7e5f5";ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();ctx.setLineDash([]);$("aTip").textContent=new Date(b.openTime).toLocaleString()+" · O "+b.open+" H "+b.high+" L "+b.low+" C "+b.close}
+ else $("aTip").textContent="Select a candle to inspect its OHLC values.";
+ const gains=[],losses=[];for(let i=1;i<closes.length;i++){const diff=closes[i]-closes[i-1];gains.push(Math.max(0,diff));losses.push(Math.max(0,-diff))}
+ const recentG=gains.slice(-14),recentL=losses.slice(-14),ag=recentG.reduce((a,b)=>a+b,0)/Math.max(1,recentG.length),al=recentL.reduce((a,b)=>a+b,0)/Math.max(1,recentL.length),rsi=al===0?100:100-100/(1+ag/al);
+ $("aRsi").textContent="RSI 14: "+(closes.length>14?rsi.toFixed(1):"not enough data");
+ const ema=(arr,n)=>{const k=2/(n+1);let out=null;for(const v of arr)out=out===null?v:v*k+out*(1-k);return out};
+ const macd=ema(closes,12)-ema(closes,26);$("aMacd").textContent="MACD line: "+(closes.length>26?macd.toPrecision(6):"not enough data");
+}
+function runEducationalBacktest(){
+ if(!analysisBars.length){$("backtestStatus").textContent="Load historical candles first.";return}
+ const fast=Number($("aShort").value),slow=Number($("aLong").value);
+ if(fast>=slow){$("backtestStatus").textContent="The short average must be shorter than the long average.";return}
+ const bars=analysisBars,closes=bars.map(b=>Number(b.close)),events=[];let holding=false,entry=0,equity=1,peak=1,maxDD=0,wins=0,completed=0;
+ for(let i=slow;i<closes.length;i++){
+  const f0=meanAt(closes,i-1,fast),s0=meanAt(closes,i-1,slow),f1=meanAt(closes,i,fast),s1=meanAt(closes,i,slow);
+  if(!holding&&f0!==null&&s0!==null&&f1>s1&&f0<=s0){holding=true;entry=closes[i];}
+  else if(holding&&f0!==null&&s0!==null&&f1<s1&&f0>=s0){
+   const change=closes[i]/entry-1;equity*=1+change;completed++;if(change>0)wins++;events.push({i,equity});holding=false;
+  }
+  if(holding){const mark=equity*(closes[i]/entry);peak=Math.max(peak,mark);maxDD=Math.max(maxDD,(peak-mark)/peak)}
+ }
+ const total=(equity-1)*100,winRate=completed?wins/completed*100:0,hold=(closes[closes.length-1]/closes[0]-1)*100;
+ $("backtestResults").classList.remove("hidden");
+ $("btTrades").textContent="Completed cycles: "+completed;
+ $("btWin").textContent="Positive cycles: "+(completed?winRate.toFixed(1)+"%":"—");
+ $("btReturn").textContent="Simulated change: "+(total>=0?"+":"")+total.toFixed(2)+"%";
+ $("btDrawdown").textContent="Largest open-cycle drawdown: "+(maxDD*100).toFixed(2)+"%";
+ $("btHold").textContent="Buy-and-hold comparison: "+(hold>=0?"+":"")+hold.toFixed(2)+"%";
+ $("btExplain").textContent="Tested "+bars.length+" completed "+$("aInterval").value+" candles for "+$("aSymbol").value+" using SMA "+fast+"/"+slow+". "+(holding?"A simulated position remained open at the end and is excluded from completed-cycle return. ":"")+"Results ignore spreads, commissions, slippage, financing and execution delays. This small historical sample is not predictive.";
+ $("backtestStatus").textContent="Simulation complete. These are hypothetical calculations, not actual account results.";
+}
+$("aLoad").onclick=loadAnalysisData;$("aSymbol").onchange=loadAnalysisData;$("aInterval").onchange=loadAnalysisData;$("aLimit").onchange=loadAnalysisData;$("aOverlay").onchange=drawAnalysisChart;$("runBacktest").onclick=runEducationalBacktest;
+$("aGraph").addEventListener("pointermove",e=>{if(!analysisBars.length)return;const r=e.currentTarget.getBoundingClientRect(),step=(r.width-28)/analysisBars.length;analysisHover=Math.max(0,Math.min(analysisBars.length-1,Math.floor((e.clientX-r.left-14)/step)));drawAnalysisChart()});
+$("aGraph").addEventListener("pointerleave",()=>{analysisHover=-1;drawAnalysisChart()});
+\nnotes();window.addEventListener("resize",()=>{drawChart();drawLiveChart();drawAnalysisChart()});
 loadCurrencies().then(loadPair).catch(e=>{$("chartStatus").textContent=e.message+" Check your internet connection and reload."; $("chartStatus").className="status error";$("marketList").textContent=e.message});
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script></body></html>
