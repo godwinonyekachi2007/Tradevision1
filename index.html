@@ -12,7 +12,7 @@
 <main>
 <div class="notice"><b>Educational reference data only.</b> Rates are daily reference/mid-market values, not live broker quotes, bid/ask prices or intraday trading candles. They may be delayed and may differ from prices offered by financial institutions. No broker connection or trade execution.</div>
 <nav class="tabs">
-<button class="tab active" data-tab="chart">Pair chart</button><button class="tab" data-tab="markets">Currency pairs</button><button class="tab" data-tab="journal">Learning journal</button><button class="tab" data-tab="about">About</button>
+<button class="tab active" data-tab="chart">Pair chart</button><button class="tab" data-tab="live">Market candles</button><button class="tab" data-tab="markets">Currency pairs</button><button class="tab" data-tab="journal">Learning journal</button><button class="tab" data-tab="about">About</button>
 </nav>
 <section id="chart">
 <div class="card">
@@ -21,6 +21,20 @@
 <div class="chart-wrap" id="chartWrap"><canvas class="chart" id="graph" aria-label="Historical daily reference-rate chart"></canvas></div><div class="chart-tip" id="chartTip">Move over the chart to inspect a daily observation.</div><div class="status" id="chartStatus">Connecting to reference-rate source…</div>
 </div>
 <div class="card"><b>How to read this chart</b><p class="muted small">This line shows the historical daily reference rate for one unit of the base currency expressed in the quote currency. It is for currency education and comparison, not a trading signal.</p></div>
+</section>
+<section id="live" class="hidden">
+<div class="notice"><b>Read-only educational market chart.</b> Displays indicative third-party Forex quotes and OHLC candles. Feed availability, freshness and coverage can vary. It is not an execution venue or a signal service. No trading or broker connection.</div>
+<div class="card">
+<h3>Market chart</h3>
+<div class="controls"><label class="small muted">Currency pair<br><select id="liveSymbol"><option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>USDCHF</option><option>AUDUSD</option><option>USDCAD</option><option>NZDUSD</option><option>EURGBP</option><option>EURJPY</option><option>GBPJPY</option><option>EURCHF</option><option>GBPCAD</option><option>AUDJPY</option><option>CADJPY</option><option>CHFJPY</option><option>NZDJPY</option><option>USDZAR</option><option>USDMXN</option><option>USDTRY</option></select></label>
+<label class="small muted">Timeframe<br><select id="liveInterval"><option value="1m">1 minute</option><option value="5m" selected>5 minutes</option><option value="15m">15 minutes</option><option value="30m">30 minutes</option><option value="1h">1 hour</option><option value="4h">4 hours</option><option value="1d">1 day</option></select></label>
+<label class="small muted">Candles<br><select id="liveLimit"><option value="100">100</option><option value="200" selected>200</option><option value="300">300</option></select></label></div>
+<div class="toolrow"><span class="metric" id="livePrice">Price: loading…</span><span class="metric" id="liveState">Feed: checking…</span><button class="btn" id="refreshLive">Refresh</button></div>
+<div class="chart-wrap"><canvas class="chart" id="liveGraph" aria-label="Read-only OHLC market chart"></canvas></div>
+<div class="chart-tip" id="liveTip">OHLC candle chart · hover or tap a candle for details.</div>
+<div class="status" id="liveStatus">Connecting to market-data feed…</div>
+<p class="muted small">Data provider: biquote API. Its documentation describes indicative MT5-sourced FX quotes and OHLC candles; FX tick volume is not traded volume. <a href="https://biquote.io/docs/" target="_blank" rel="noopener" style="color:#8dc8ff">Data documentation</a>.</p>
+</div>
 </section>
 <section id="markets" class="hidden"><div class="card"><h3>Available currency pairs</h3><p class="muted small">Choose any two currencies supported by the data source. Rates are daily reference values.</p><input id="search" placeholder="Search a currency or code" style="width:100%"><div id="marketList" class="status">Loading supported currencies…</div></div></section>
 <section id="journal" class="hidden"><div class="card"><h3>Learning journal</h3><p class="muted small">Notes are saved on this device.</p><textarea id="note" placeholder="What did you learn about exchange rates today?"></textarea><p><button class="btn" id="save">Save note</button></p><div id="notes"></div></div></section>
@@ -112,7 +126,7 @@ function renderMarkets(filter=""){
  $("marketList").innerHTML=rows.map(c=>'<div class="item"><span><b>'+esc(c.iso_code)+'</b><br><span class="muted small">'+esc(c.name)+'</span></span><button class="btn" data-code="'+esc(c.iso_code)+'">Use as quote</button></div>').join("")||'<p class="muted small">No matching currencies.</p>';
  $("marketList").querySelectorAll("button[data-code]").forEach(b=>b.onclick=()=>{$("quote").value=b.dataset.code;if($("quote").value===$("base").value){$("base").value=selectedQuote}document.querySelector('[data-tab="chart"]').click();loadPair()});
 }
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));["chart","markets","journal","about"].forEach(s=>$(s).classList.toggle("hidden",s!==b.dataset.tab));if(b.dataset.tab==="chart")drawChart()});
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));["chart","live","markets","journal","about"].forEach(s=>$(s).classList.toggle("hidden",s!==b.dataset.tab));if(b.dataset.tab==="chart")drawChart();if(b.dataset.tab==="live")loadLiveChart()});
 $("base").onchange=loadPair;$("quote").onchange=loadPair;$("range").onchange=loadPair;
 $("timeframe").onchange=()=>{if(rawSeries.length){series=aggregateSeries(rawSeries,$("timeframe").value);hoverIndex=-1;drawChart();$("chartStatus").textContent=series.length+" "+$("timeframe").value+" observations · aggregated from daily reference rates"}};
 $("drawTool").onchange=()=>{pendingTrend=null;$("chartTip").textContent=$("drawTool").value==="inspect"?"Move over the chart to inspect a daily observation.":"Tap or click the chart to place a "+$("drawTool").value+" drawing."};
@@ -127,7 +141,56 @@ $("clearDrawings").onclick=()=>{drawings=[];pendingTrend=null;drawChart()};$("ch
 $("graph").addEventListener("pointermove",e=>{if(!series.length)return;const r=e.currentTarget.getBoundingClientRect(),x=e.clientX-r.left;hoverIndex=Math.max(0,Math.min(series.length-1,Math.round((x-12)/(r.width-24)*(series.length-1))));drawChart()});$("graph").addEventListener("pointerleave",()=>{hoverIndex=-1;drawChart()});$("search").oninput=e=>renderMarkets(e.target.value);
 function notes(){let a=JSON.parse(localStorage.getItem("tvnotes")||"[]");$("notes").innerHTML=a.map(t=>'<div class="item">'+esc(t)+'</div>').join("")}
 $("save").onclick=()=>{let t=$("note").value.trim();if(t){let a=JSON.parse(localStorage.getItem("tvnotes")||"[]");a.push(t);localStorage.setItem("tvnotes",JSON.stringify(a));$("note").value="";notes()}};
-notes();window.addEventListener("resize",drawChart);
+let liveBars=[],liveHover=-1,liveTimer=null,liveLoading=false;
+async function loadLiveChart(){
+ if(liveLoading)return;liveLoading=true;
+ const symbol=$("liveSymbol").value,interval=$("liveInterval").value,limit=$("liveLimit").value;
+ $("liveStatus").textContent="Loading "+symbol+" "+interval+" OHLC candles…";
+ try{
+  const url="https://biquote.io/api/"+encodeURIComponent(symbol)+"/ohlc?interval="+encodeURIComponent(interval)+"&limit="+limit;
+  const response=await fetch(url,{cache:"no-store"});if(!response.ok)throw Error("Market feed returned HTTP "+response.status);
+  const data=await response.json();if(!Array.isArray(data.bars)||!data.bars.length)throw Error("No OHLC candles are available for this pair/timeframe.");
+  liveBars=data.bars.slice().sort((a,b)=>new Date(a.openTime)-new Date(b.openTime));
+  const tickResponse=await fetch("https://biquote.io/api/"+encodeURIComponent(symbol)+"?allowStale=true",{cache:"no-store"});
+  if(tickResponse.ok){
+   const tick=await tickResponse.json();
+   $("livePrice").textContent="Mid: "+(Number(tick.mid)||0).toPrecision(8);
+   const age=Number(tick.quoteAgeSeconds);
+   $("liveState").textContent=(tick.marketState==="open"?"Market open":"Market closed")+(tick.stale||age>300?" · stale":" · fresh");
+   $("liveState").style.color=tick.stale||age>300?"#f2d99a":"#27c58a";
+   $("liveStatus").textContent="Source: "+(tick.source||"third-party feed")+" · Quote time: "+(tick.timestamp||"not supplied")+" · "+liveBars.length+" candles. "+(tick.stale||age>300?"Latest quote may be stale.":"Quote marked fresh by provider.");
+  }else{$("livePrice").textContent="Price: unavailable";$("liveState").textContent="Feed status unknown";$("liveStatus").textContent=liveBars.length+" OHLC candles loaded; live quote endpoint unavailable."}
+  drawLiveChart();
+ }catch(e){$("liveStatus").textContent=e.message+" The provider may be temporarily unavailable or the symbol may not be covered.";$("liveStatus").className="status error";liveBars=[];drawLiveChart()}
+ finally{liveLoading=false}
+}
+function drawLiveChart(){
+ const c=$("liveGraph"),w=c.clientWidth||320,h=280,d=window.devicePixelRatio||1;c.width=w*d;c.height=h*d;
+ const ctx=c.getContext("2d");ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+ if(!liveBars.length){ctx.fillStyle="#91a2b8";ctx.font="13px system-ui";ctx.fillText("No genuine OHLC candles available",12,h/2);return}
+ const lo=Math.min(...liveBars.map(b=>Number(b.low))),hi=Math.max(...liveBars.map(b=>Number(b.high))),pad=(hi-lo||Math.abs(hi)*.001)*.08,min=lo-pad,max=hi+pad;
+ const y=v=>h-20-((Number(v)-min)/(max-min))*(h-40),step=(w-28)/liveBars.length,bw=Math.max(2,Math.min(10,step*.65));
+ ctx.strokeStyle="#26364b";ctx.lineWidth=1;for(let j=1;j<5;j++){ctx.beginPath();ctx.moveTo(0,j*h/5);ctx.lineTo(w,j*h/5);ctx.stroke()}
+ liveBars.forEach((b,i)=>{
+  const x=14+i*step+step/2,o=Number(b.open),cl=Number(b.close),up=cl>=o;
+  ctx.strokeStyle=up?"#27c58a":"#ef6b73";ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.moveTo(x,y(b.high));ctx.lineTo(x,y(b.low));ctx.stroke();
+  const top=Math.min(y(o),y(cl)),body=Math.max(1.5,Math.abs(y(o)-y(cl)));
+  ctx.fillRect(x-bw/2,top,bw,body);
+  if(b.isOpen){ctx.strokeStyle="#f5c451";ctx.strokeRect(x-bw/2-1,top-1,bw+2,body+2)}
+ });
+ if(liveHover>=0&&liveHover<liveBars.length){
+  const b=liveBars[liveHover],x=14+liveHover*step+step/2;
+  ctx.strokeStyle="#d7e5f5";ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();ctx.setLineDash([]);
+  $("liveTip").textContent=new Date(b.openTime).toLocaleString()+" · O "+b.open+" H "+b.high+" L "+b.low+" C "+b.close+(b.isOpen?" · current open candle":"");
+ }else $("liveTip").textContent="OHLC candle chart · hover or tap a candle for details.";
+ ctx.fillStyle="#91a2b8";ctx.font="11px system-ui";ctx.fillText(max.toPrecision(7),8,13);ctx.fillText(min.toPrecision(7),8,h-5);
+}
+$("liveSymbol").onchange=loadLiveChart;$("liveInterval").onchange=loadLiveChart;$("liveLimit").onchange=loadLiveChart;$("refreshLive").onclick=loadLiveChart;
+$("liveGraph").addEventListener("pointermove",e=>{if(!liveBars.length)return;const r=e.currentTarget.getBoundingClientRect(),step=(r.width-28)/liveBars.length;liveHover=Math.max(0,Math.min(liveBars.length-1,Math.floor((e.clientX-r.left-14)/step)));drawLiveChart()});
+$("liveGraph").addEventListener("pointerleave",()=>{liveHover=-1;drawLiveChart()});
+if(liveTimer)clearInterval(liveTimer);liveTimer=setInterval(()=>{if(!$("live").classList.contains("hidden"))loadLiveChart()},60000);
+notes();window.addEventListener("resize",()=>{drawChart();drawLiveChart()});
 loadCurrencies().then(loadPair).catch(e=>{$("chartStatus").textContent=e.message+" Check your internet connection and reload."; $("chartStatus").className="status error";$("marketList").textContent=e.message});
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script></body></html>
