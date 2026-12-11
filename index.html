@@ -1,15 +1,82 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><link rel="manifest" href="manifest.json"><title>TradeVision</title><style>
-*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#edf3fb;font:15px system-ui}header{padding:18px;background:#101827;border-bottom:1px solid #25344a;position:sticky;top:0}.brand{font-size:23px;font-weight:800}.brand span{color:#27c58a}main{max-width:800px;margin:auto;padding:14px 14px 80px}.notice,.card{border:1px solid #25344a;border-radius:14px;padding:14px;margin-bottom:13px;background:#121d2e}.notice{background:#2b2617;color:#f2d99a;font-size:12px}.tabs,.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.tab,.btn,select,textarea{padding:10px;border-radius:9px;border:1px solid #34465e;background:#1b2b40;color:#edf3fb}.tab.active{background:#315d86}.muted{color:#91a2b8}.price{font-size:28px;font-weight:800;margin:8px 0}.green{color:#27c58a}.chart{width:100%;height:220px}.hidden{display:none}.item{padding:12px 0;border-bottom:1px solid #25344a;display:flex;justify-content:space-between}.item:last-child{border:0}textarea{width:100%;min-height:90px;background:#0d1726}.btn{background:#1b3551}.small{font-size:12px}.bottom{position:fixed;bottom:0;left:0;right:0;text-align:center;background:#101827;padding:10px;color:#91a2b8;font-size:11px}
-</style></head><body><header><div class="brand">Trade<span>Vision</span></div><div class="muted small">Free market-chart learning space</div></header><main><div class="notice"><b>Learning mode:</b> Prices and charts are simulated examples, not live quotes. This app does not connect to a broker or place trades.</div><nav class="tabs"><button class="tab active" data-tab="chart">Chart</button><button class="tab" data-tab="markets">Markets</button><button class="tab" data-tab="journal">Journal</button><button class="tab" data-tab="about">About</button></nav>
-<section id="chart"><div class="card"><div class="item"><div><div class="muted small">SIMULATED INSTRUMENT</div><b id="name">Gold (XAU/USD)</b></div><select id="symbol"><option value="XAUUSD">XAU/USD</option><option value="EURUSD">EUR/USD</option><option value="GBPUSD">GBP/USD</option><option value="BTCUSD">BTC/USD</option><option value="USDJPY">USD/JPY</option></select></div><div class="price" id="price">2,350.00</div><div class="green small" id="move">+0.42% example move</div><canvas class="chart" id="graph"></canvas><div class="chips"><span class="small muted">1D · Example view</span><span class="small muted">Not real-time</span></div></div><div class="card"><b>Chart basics</b><p class="muted small">Use this sample to practise recognising trends and chart patterns without placing trades.</p></div></section>
-<section id="markets" class="hidden"><div class="card"><h3>Example markets</h3><p class="muted small">Illustrative reference values only.</p><div id="marketList"></div></div></section>
-<section id="journal" class="hidden"><div class="card"><h3>Learning journal</h3><p class="muted small">Notes are saved on this device.</p><textarea id="note" placeholder="What did you learn today?"></textarea><p><button class="btn" id="save">Save note</button></p><div id="notes"></div></div></section>
-<section id="about" class="hidden"><div class="card"><h3>About TradeVision</h3><p>Free installable learning prototype.</p><ul class="muted small"><li>No subscriptions or in-app advertisements in this starter.</li><li>Simulated prices, not live market data.</li><li>Notes are stored locally in your browser.</li><li>No broker connection, deposits or trade execution.</li></ul></div></section></main><div class="bottom">TradeVision · Free learning prototype</div>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><link rel="manifest" href="manifest.json">
+<title>TradeVision</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#edf3fb;font:15px system-ui}header{padding:18px;background:#101827;border-bottom:1px solid #25344a;position:sticky;top:0;z-index:2}.brand{font-size:23px;font-weight:800}.brand span{color:#27c58a}main{max-width:850px;margin:auto;padding:14px 14px 80px}.notice,.card{border:1px solid #25344a;border-radius:14px;padding:14px;margin-bottom:13px;background:#121d2e}.notice{background:#2b2617;color:#f2d99a;font-size:12px}.tabs,.controls,.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}.tab,.btn,select,input,textarea{padding:10px;border-radius:9px;border:1px solid #34465e;background:#1b2b40;color:#edf3fb}.tab.active{background:#315d86}.muted{color:#91a2b8}.price{font-size:28px;font-weight:800;margin:8px 0}.chart{width:100%;height:240px;display:block}.hidden{display:none}.item{padding:12px 0;border-bottom:1px solid #25344a;display:flex;justify-content:space-between;gap:12px}.item:last-child{border:0}textarea{width:100%;min-height:90px;background:#0d1726}.btn{background:#1b3551}.small{font-size:12px}.bottom{position:fixed;bottom:0;left:0;right:0;text-align:center;background:#101827;padding:10px;color:#91a2b8;font-size:11px}select{min-width:100px;flex:1}.status{font-size:12px;color:#91a2b8;margin:8px 0}.error{color:#ffb4a9}.pair{font-weight:700;font-size:18px}
+</style></head>
+<body>
+<header><div class="brand">Trade<span>Vision</span></div><div class="muted small">Free currency learning dashboard</div></header>
+<main>
+<div class="notice"><b>Educational reference data only.</b> Rates are daily reference/mid-market values, not live broker quotes, bid/ask prices or intraday trading candles. They may be delayed and may differ from prices offered by financial institutions. No broker connection or trade execution.</div>
+<nav class="tabs">
+<button class="tab active" data-tab="chart">Pair chart</button><button class="tab" data-tab="markets">Currency pairs</button><button class="tab" data-tab="journal">Learning journal</button><button class="tab" data-tab="about">About</button>
+</nav>
+<section id="chart">
+<div class="card">
+<div class="controls"><label class="small muted">Base currency<br><select id="base"></select></label><label class="small muted">Quote currency<br><select id="quote"></select></label><label class="small muted">Chart range<br><select id="range"><option value="30">30 days</option><option value="90">90 days</option><option value="180">180 days</option></select></label></div>
+<div class="pair" id="pairName">Loading currency pair…</div><div class="price" id="rate">—</div><div class="muted small" id="rateDate">Fetching latest available reference rate…</div>
+<canvas class="chart" id="graph" aria-label="Historical daily reference-rate chart"></canvas><div class="status" id="chartStatus">Connecting to reference-rate source…</div>
+</div>
+<div class="card"><b>How to read this chart</b><p class="muted small">This line shows the historical daily reference rate for one unit of the base currency expressed in the quote currency. It is for currency education and comparison, not a trading signal.</p></div>
+</section>
+<section id="markets" class="hidden"><div class="card"><h3>Available currency pairs</h3><p class="muted small">Choose any two currencies supported by the data source. Rates are daily reference values.</p><input id="search" placeholder="Search a currency or code" style="width:100%"><div id="marketList" class="status">Loading supported currencies…</div></div></section>
+<section id="journal" class="hidden"><div class="card"><h3>Learning journal</h3><p class="muted small">Notes are saved on this device.</p><textarea id="note" placeholder="What did you learn about exchange rates today?"></textarea><p><button class="btn" id="save">Save note</button></p><div id="notes"></div></div></section>
+<section id="about" class="hidden"><div class="card"><h3>About TradeVision</h3><ul class="muted small"><li>Free learning dashboard with no in-app ads or subscription in this version.</li><li>Uses Frankfurter daily reference exchange rates for supported currencies.</li><li>Historical line charts are daily observations, not intraday candles.</li><li>Some currencies or dates may not be available from the source.</li><li>No broker connection, deposits, order placement or trade execution.</li><li>Journal notes stay in this browser on this device.</li></ul><p class="muted small">Data source: <a href="https://frankfurter.dev/" target="_blank" rel="noopener" style="color:#8dc8ff">Frankfurter API</a>.</p></div></section>
+</main><div class="bottom">TradeVision · Currency learning dashboard</div>
 <script>
-const data={XAUUSD:["Gold (XAU/USD)",2350,"+0.42%"],EURUSD:["Euro / US Dollar",1.0842,"+0.18%"],GBPUSD:["Pound / US Dollar",1.271,"−0.12%"],BTCUSD:["Bitcoin / US Dollar",65000,"+1.25%"],USDJPY:["US Dollar / Japanese Yen",149.5,"−0.08%"]};const $=x=>document.getElementById(x);let current="XAUUSD";
-function draw(){let c=$("graph"),d=window.devicePixelRatio||1,w=c.clientWidth,h=220;c.width=w*d;c.height=h*d;let x=c.getContext("2d");x.scale(d,d);x.strokeStyle="#26364b";for(let j=1;j<5;j++){x.beginPath();x.moveTo(0,j*h/5);x.lineTo(w,j*h/5);x.stroke()}let seed=current.length*71,v=h/2;x.beginPath();for(let i=0;i<70;i++){seed=(seed*9301+49297)%233280;v=Math.max(15,Math.min(h-15,v+(seed/233280-.49)*15));let px=i*w/69;i?x.lineTo(px,v):x.moveTo(px,v)}x.strokeStyle="#27c58a";x.lineWidth=2.4;x.stroke()}
-function choose(){current=$("symbol").value;let a=data[current];$("name").textContent=a[0];$("price").textContent=a[1].toLocaleString("en-US");$("move").textContent=a[2]+" example move";draw()}$("symbol").onchange=choose;window.onresize=draw;
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));["chart","markets","journal","about"].forEach(s=>$(s).classList.toggle("hidden",s!==b.dataset.tab));if(b.dataset.tab==="chart")draw()});
-$("marketList").innerHTML=Object.entries(data).map(([k,v])=>'<div class="item"><span><b>'+k+'</b><br><span class="muted small">'+v[0]+'</span></span><b>'+v[1].toLocaleString("en-US")+'</b></div>').join("");
-function notes(){let a=JSON.parse(localStorage.getItem("tvnotes")||"[]");$("notes").innerHTML=a.map(t=>'<div class="item">'+t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))+'</div>').join("")}$("save").onclick=()=>{let t=$("note").value.trim();if(t){let a=JSON.parse(localStorage.getItem("tvnotes")||"[]");a.push(t);localStorage.setItem("tvnotes",JSON.stringify(a));$("note").value="";notes()}};notes();choose();if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+const API="https://api.frankfurter.dev/v2";
+const $=id=>document.getElementById(id);
+let currencies=[],selectedBase="USD",selectedQuote="EUR",series=[];
+const common=["EUR","GBP","JPY","CHF","AUD","CAD","NZD","NOK","SEK","DKK","PLN","CZK","HUF","TRY","ZAR","NGN","CNY","INR","SGD","HKD","MXN","BRL"];
+function dateString(d){return d.toISOString().slice(0,10)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function loadCurrencies(){
+ const r=await fetch(API+"/currencies");if(!r.ok)throw Error("Could not load currency list");
+ const rows=await r.json();currencies=rows.filter(x=>x.iso_code&&x.name).sort((a,b)=>a.iso_code.localeCompare(b.iso_code));
+ for(const id of ["base","quote"]){$(id).innerHTML=currencies.map(c=>'<option value="'+esc(c.iso_code)+'">'+esc(c.iso_code)+' — '+esc(c.name)+'</option>').join("")}
+ $("base").value=selectedBase;$("quote").value=selectedQuote;
+ renderMarkets();
+}
+async function loadPair(){
+ selectedBase=$("base").value;selectedQuote=$("quote").value;
+ $("pairName").textContent=selectedBase+" / "+selectedQuote;
+ $("rate").textContent="Loading…";$("rateDate").textContent="Requesting latest available daily reference rate";
+ $("chartStatus").textContent="Loading historical observations…";$("chartStatus").className="status";
+ const end=new Date(),start=new Date();start.setDate(start.getDate()-Number($("range").value));
+ const url=API+"/rates?from="+dateString(start)+"&to="+dateString(end)+"&base="+selectedBase+"&quotes="+selectedQuote;
+ try{
+  const res=await fetch(url);if(!res.ok)throw Error("No reference data was returned for this pair.");
+  series=await res.json();if(!Array.isArray(series)||!series.length)throw Error("No historical observations are available for this selection.");
+  const last=series[series.length-1];$("rate").textContent=Number(last.rate).toLocaleString(undefined,{maximumFractionDigits:6});
+  $("rateDate").textContent="Latest observation: "+last.date+" · 1 "+selectedBase+" = "+last.rate+" "+selectedQuote;
+  $("chartStatus").textContent=series.length+" daily observations · Source: Frankfurter";
+  drawChart();
+ }catch(e){series=[];$("rate").textContent="Unavailable";$("rateDate").textContent="This pair may not have published reference data."; $("chartStatus").textContent=e.message;$("chartStatus").className="status error";drawChart()}
+}
+function drawChart(){
+ const c=$("graph"),w=c.clientWidth||320,h=240,d=window.devicePixelRatio||1;c.width=w*d;c.height=h*d;
+ const ctx=c.getContext("2d");ctx.scale(d,d);ctx.clearRect(0,0,w,h);
+ ctx.strokeStyle="#26364b";ctx.lineWidth=1;
+ for(let j=1;j<5;j++){ctx.beginPath();ctx.moveTo(0,j*h/5);ctx.lineTo(w,j*h/5);ctx.stroke()}
+ if(!series.length){ctx.fillStyle="#91a2b8";ctx.font="13px system-ui";ctx.fillText("No chart data available",12,h/2);return}
+ const vals=series.map(x=>Number(x.rate)),min=Math.min(...vals),max=Math.max(...vals),pad=(max-min||Math.abs(max)*.01||1)*.12,lo=min-pad,hi=max+pad;
+ ctx.beginPath();series.forEach((p,i)=>{const x=12+i*(w-24)/Math.max(1,series.length-1),y=h-18-((Number(p.rate)-lo)/(hi-lo))*(h-36);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});
+ ctx.strokeStyle="#27c58a";ctx.lineWidth=2.5;ctx.stroke();
+ ctx.fillStyle="#91a2b8";ctx.font="11px system-ui";ctx.fillText(max.toPrecision(6),8,14);ctx.fillText(min.toPrecision(6),8,h-5);
+}
+function renderMarkets(filter=""){
+ const rows=currencies.filter(c=>(c.iso_code+" "+c.name).toLowerCase().includes(filter.toLowerCase()));
+ $("marketList").innerHTML=rows.map(c=>'<div class="item"><span><b>'+esc(c.iso_code)+'</b><br><span class="muted small">'+esc(c.name)+'</span></span><button class="btn" data-code="'+esc(c.iso_code)+'">Use as quote</button></div>').join("")||'<p class="muted small">No matching currencies.</p>';
+ $("marketList").querySelectorAll("button[data-code]").forEach(b=>b.onclick=()=>{$("quote").value=b.dataset.code;if($("quote").value===$("base").value){$("base").value=selectedQuote}document.querySelector('[data-tab="chart"]').click();loadPair()});
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));["chart","markets","journal","about"].forEach(s=>$(s).classList.toggle("hidden",s!==b.dataset.tab));if(b.dataset.tab==="chart")drawChart()});
+$("base").onchange=loadPair;$("quote").onchange=loadPair;$("range").onchange=loadPair;$("search").oninput=e=>renderMarkets(e.target.value);
+function notes(){let a=JSON.parse(localStorage.getItem("tvnotes")||"[]");$("notes").innerHTML=a.map(t=>'<div class="item">'+esc(t)+'</div>').join("")}
+$("save").onclick=()=>{let t=$("note").value.trim();if(t){let a=JSON.parse(localStorage.getItem("tvnotes")||"[]");a.push(t);localStorage.setItem("tvnotes",JSON.stringify(a));$("note").value="";notes()}};
+notes();window.addEventListener("resize",drawChart);
+loadCurrencies().then(loadPair).catch(e=>{$("chartStatus").textContent=e.message+" Check your internet connection and reload."; $("chartStatus").className="status error";$("marketList").textContent=e.message});
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 </script></body></html>
