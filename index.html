@@ -27,7 +27,7 @@
 <div class="card">
 <h3>Market chart</h3>
 <div class="controls"><label class="small muted">Currency pair<br><select id="liveSymbol"><option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>USDCHF</option><option>AUDUSD</option><option>USDCAD</option><option>NZDUSD</option><option>EURGBP</option><option>EURJPY</option><option>GBPJPY</option><option>EURCHF</option><option>GBPCAD</option><option>AUDJPY</option><option>CADJPY</option><option>CHFJPY</option><option>NZDJPY</option><option>USDZAR</option><option>USDMXN</option><option>USDTRY</option></select></label>
-<label class="small muted">Timeframe<br><select id="liveInterval"><option value="1m">1 minute</option><option value="5m" selected>5 minutes</option><option value="15m">15 minutes</option><option value="30m">30 minutes</option><option value="1h">1 hour</option><option value="4h">4 hours</option><option value="1d">1 day</option></select></label>
+<label class="small muted">Timeframe<br><select id="liveInterval"><option value="1m">1 minute</option><option value="5m" selected>5 minutes</option><option value="15m">15 minutes</option><option value="30m">30 minutes</option><option value="45m">45 minutes</option><option value="1h">1 hour</option><option value="4h">4 hours</option><option value="5h">5 hours</option><option value="6h">6 hours</option><option value="12h">12 hours</option><option value="1d">Daily</option><option value="1w">Weekly</option></select></label>
 <label class="small muted">Candles<br><select id="liveLimit"><option value="100">100</option><option value="200" selected>200</option><option value="300">300</option></select></label></div>
 <div class="toolrow"><span class="metric" id="livePrice">Price: loading…</span><span class="metric" id="liveState">Feed: checking…</span><button class="btn" id="refreshLive">Refresh</button></div>
 <div class="chart-wrap"><canvas class="chart" id="liveGraph" aria-label="Read-only OHLC market chart"></canvas></div>
@@ -42,7 +42,7 @@
 <h3>Chart analysis</h3>
 <div class="controls">
 <label class="small muted">Symbol<br><select id="aSymbol"><option>EURUSD</option><option>GBPUSD</option><option>USDJPY</option><option>USDCHF</option><option>AUDUSD</option><option>USDCAD</option><option>NZDUSD</option><option>EURGBP</option><option>EURJPY</option><option>GBPJPY</option><option>AUDJPY</option><option>CADJPY</option><option>CHFJPY</option><option>NZDJPY</option><option>USDZAR</option><option>USDMXN</option><option>USDTRY</option></select></label>
-<label class="small muted">Timeframe<br><select id="aInterval"><option value="1m">1 minute</option><option value="5m" selected>5 minutes</option><option value="15m">15 minutes</option><option value="30m">30 minutes</option><option value="1h">1 hour</option><option value="4h">4 hours</option><option value="1d">1 day</option></select></label>
+<label class="small muted">Timeframe<br><select id="aInterval"><option value="1m">1 minute</option><option value="5m" selected>5 minutes</option><option value="15m">15 minutes</option><option value="30m">30 minutes</option><option value="45m">45 minutes</option><option value="1h">1 hour</option><option value="4h">4 hours</option><option value="5h">5 hours</option><option value="6h">6 hours</option><option value="12h">12 hours</option><option value="1d">Daily</option><option value="1w">Weekly</option></select></label>
 <label class="small muted">History bars<br><select id="aLimit"><option value="100">100</option><option value="200" selected>200</option><option value="300">300</option><option value="500">500</option><option value="1000">1000</option></select></label>
 <label class="small muted">Overlay<br><select id="aOverlay"><option value="none">None</option><option value="sma20">SMA 20</option><option value="sma50">SMA 50</option><option value="both">SMA 20 + SMA 50</option></select></label>
 </div>
@@ -173,16 +173,47 @@ $("clearDrawings").onclick=()=>{drawings=[];pendingTrend=null;drawChart()};$("ch
 $("graph").addEventListener("pointermove",e=>{if(!series.length)return;const r=e.currentTarget.getBoundingClientRect(),x=e.clientX-r.left;hoverIndex=Math.max(0,Math.min(series.length-1,Math.round((x-12)/(r.width-24)*(series.length-1))));drawChart()});$("graph").addEventListener("pointerleave",()=>{hoverIndex=-1;drawChart()});$("search").oninput=e=>renderMarkets(e.target.value);
 function notes(){let a=JSON.parse(localStorage.getItem("tvnotes")||"[]");$("notes").innerHTML=a.map(t=>'<div class="item">'+esc(t)+'</div>').join("")}
 $("save").onclick=()=>{let t=$("note").value.trim();if(t){let a=JSON.parse(localStorage.getItem("tvnotes")||"[]");a.push(t);localStorage.setItem("tvnotes",JSON.stringify(a));$("note").value="";notes()}};
+function timeframeConfig(interval){
+ const native=["1m","5m","15m","30m","1h","4h","1d"];
+ if(native.includes(interval))return {source:interval,minutes:0,weekly:false};
+ if(interval==="45m")return {source:"15m",minutes:45,weekly:false};
+ if(["5h","6h","12h"].includes(interval))return {source:"1h",minutes:Number(interval.slice(0,-1))*60,weekly:false};
+ if(interval==="1w")return {source:"1d",minutes:0,weekly:true};
+ throw Error("Unsupported timeframe: "+interval);
+}
+async function fetchTimeframeBars(symbol,interval,limit){
+ const cfg=timeframeConfig(interval),requestLimit=cfg.minutes?1000:cfg.weekly?1000:Math.min(1000,Math.max(100,Number(limit)));
+ const url="https://biquote.io/api/"+encodeURIComponent(symbol)+"/ohlc?interval="+cfg.source+"&limit="+requestLimit;
+ const response=await fetch(url,{cache:"no-store"});
+ if(!response.ok)throw Error("Market feed returned HTTP "+response.status);
+ const data=await response.json();
+ if(!Array.isArray(data.bars))throw Error("The provider did not return candle data.");
+ let bars=data.bars.filter(b=>!b.isOpen&&[b.open,b.high,b.low,b.close].every(v=>Number.isFinite(Number(v)))&&Number.isFinite(Date.parse(b.openTime))).sort((a,b)=>Date.parse(a.openTime)-Date.parse(b.openTime));
+ if(cfg.minutes||cfg.weekly){
+  const groups=new Map(),width=cfg.weekly?604800000:cfg.minutes*60000;
+  for(const b of bars){
+   const t=Date.parse(b.openTime),d=new Date(t);
+   let start;
+   if(cfg.weekly){const day=(d.getUTCDay()+6)%7;d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-day);start=d.getTime();}
+   else start=Math.floor(t/width)*width;
+   if(!groups.has(start))groups.set(start,{openTime:new Date(start).toISOString(),open:Number(b.open),high:Number(b.high),low:Number(b.low),close:Number(b.close),volume:Number(b.volume)||0,tickVolume:Number(b.tickVolume)||0,isOpen:false});
+   else{const g=groups.get(start);g.high=Math.max(g.high,Number(b.high));g.low=Math.min(g.low,Number(b.low));g.close=Number(b.close);g.volume+=Number(b.volume)||0;g.tickVolume+=Number(b.tickVolume)||0;}
+  }
+  const now=Date.now();
+  bars=Array.from(groups.entries()).filter(([start])=>start+width<=now).map(([,bar])=>bar);
+ }
+ return {bars:bars.slice(-Number(limit)),source:cfg.source,aggregated:cfg.minutes>0||cfg.weekly};
+}
 let liveBars=[],liveHover=-1,liveTimer=null,liveLoading=false;
 async function loadLiveChart(){
  if(liveLoading)return;liveLoading=true;
  const symbol=$("liveSymbol").value,interval=$("liveInterval").value,limit=$("liveLimit").value;
  $("liveStatus").textContent="Loading "+symbol+" "+interval+" OHLC candles…";
  try{
-  const url="https://biquote.io/api/"+encodeURIComponent(symbol)+"/ohlc?interval="+encodeURIComponent(interval)+"&limit="+limit;
-  const response=await fetch(url,{cache:"no-store"});if(!response.ok)throw Error("Market feed returned HTTP "+response.status);
-  const data=await response.json();if(!Array.isArray(data.bars)||!data.bars.length)throw Error("No OHLC candles are available for this pair/timeframe.");
-  liveBars=data.bars.slice().sort((a,b)=>new Date(a.openTime)-new Date(b.openTime));
+  const result=await fetchTimeframeBars(symbol,interval,limit);
+  if(!result.bars.length)throw Error("No completed candles are available for this pair/timeframe yet.");
+  liveBars=result.bars;
+  const timeframeNote=result.aggregated?" · built from "+result.source+" candles":"";
   const tickResponse=await fetch("https://biquote.io/api/"+encodeURIComponent(symbol)+"?allowStale=true",{cache:"no-store"});
   if(tickResponse.ok){
    const tick=await tickResponse.json();
@@ -190,7 +221,7 @@ async function loadLiveChart(){
    const age=Number(tick.quoteAgeSeconds);
    $("liveState").textContent=(tick.marketState==="open"?"Market open":"Market closed")+(tick.stale||age>300?" · stale":" · fresh");
    $("liveState").style.color=tick.stale||age>300?"#f2d99a":"#27c58a";
-   $("liveStatus").textContent="Source: "+(tick.source||"third-party feed")+" · Quote time: "+(tick.timestamp||"not supplied")+" · "+liveBars.length+" candles. "+(tick.stale||age>300?"Latest quote may be stale.":"Quote marked fresh by provider.");
+   $("liveStatus").textContent="Source: "+(tick.source||"third-party feed")+" · Quote time: "+(tick.timestamp||"not supplied")+" · "+liveBars.length+ " candles"+timeframeNote+". "+(tick.stale||age>300?"Latest quote may be stale.":"Quote marked fresh by provider.");
   }else{$("livePrice").textContent="Price: unavailable";$("liveState").textContent="Feed status unknown";$("liveStatus").textContent=liveBars.length+" OHLC candles loaded; live quote endpoint unavailable."}
   drawLiveChart();
  }catch(e){$("liveStatus").textContent=e.message+" The provider may be temporarily unavailable or the symbol may not be covered.";$("liveStatus").className="status error";liveBars=[];drawLiveChart()}
@@ -229,13 +260,12 @@ async function loadAnalysisData(){
  const symbol=$("aSymbol").value,interval=$("aInterval").value,limit=$("aLimit").value;
  $("aStatus").textContent="Fetching historical OHLC candles…";$("aDataStatus").textContent="Loading…";
  try{
-  const url="https://biquote.io/api/"+encodeURIComponent(symbol)+"/ohlc?interval="+encodeURIComponent(interval)+"&limit="+limit;
-  const res=await fetch(url,{cache:"no-store"});if(!res.ok)throw Error("Market data request failed (HTTP "+res.status+").");
-  const data=await res.json();if(!Array.isArray(data.bars))throw Error("The provider did not return candle data.");
-  analysisBars=data.bars.filter(b=>!b.isOpen&&[b.open,b.high,b.low,b.close].every(v=>Number.isFinite(Number(v)))).sort((a,b)=>new Date(a.openTime)-new Date(b.openTime));
+  const result=await fetchTimeframeBars(symbol,interval,limit);
+  analysisBars=result.bars;
+  if(result.aggregated)$("aStatus").textContent="Combining "+result.source+" candles into "+interval+" bars…";
   if(!analysisBars.length)throw Error("No completed candles are available for this selection.");
   $("aDataStatus").textContent=analysisBars.length+" closed candles";
-  $("aStatus").textContent="Loaded "+symbol+" "+interval+" historical candles. Source: biquote. Open candle excluded.";
+  $("aStatus").textContent="Loaded "+symbol+" "+interval+" historical candles. Source: biquote"+(result.aggregated?" (aggregated from "+result.source+")":"")+". Open candles excluded.";
   $("backtestStatus").textContent="Ready. Choose average lengths and run the educational simulation.";
   drawAnalysisChart();
  }catch(e){analysisBars=[];$("aDataStatus").textContent="No data";$("aStatus").textContent=e.message;$("aStatus").className="status error";drawAnalysisChart()}
